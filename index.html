@@ -1,0 +1,304 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Speech Organizer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app">
+    <header>
+      <h1>Speech Organizer</h1>
+      <p>Write, organize and save your speech.</p>
+    </header>
+
+    <main>
+      <section class="form-section">
+        <h2>Speech Editor</h2>
+
+        <label class="field">
+          <span>Title</span>
+          <input type="text" id="titleInput" placeholder="Example: Project Presentation">
+        </label>
+
+        <label class="field">
+          <span>Main Goal</span>
+          <textarea id="goalInput" rows="2" placeholder="What should the audience remember?"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Introduction</span>
+          <textarea id="introInput" rows="3" placeholder="How do you start your speech?"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Key Points (one per line)</span>
+          <textarea id="pointsInput" rows="5" placeholder="Point 1&#10;Point 2&#10;Point 3"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Conclusion</span>
+          <textarea id="outroInput" rows="3" placeholder="How do you close your speech?"></textarea>
+        </label>
+
+        <div class="buttons">
+          <button id="saveBtn">Save Speech</button>
+          <button id="clearBtn" class="secondary">Clear All</button>
+        </div>
+      </section>
+
+      <section class="preview-section">
+        <h2>Preview</h2>
+
+        <div id="emptyState" class="empty-state">
+          Fill in your speech and press "Save Speech" to see the preview here.
+        </div>
+
+        <div id="preview" class="preview hidden">
+          <h3 id="previewTitle"></h3>
+          <p><strong>Goal:</strong> <span id="previewGoal"></span></p>
+
+          <div class="preview-block">
+            <h4>Introduction</h4>
+            <p id="previewIntro"></p>
+          </div>
+
+          <div class="preview-block">
+            <h4>Key Points</h4>
+            <ol id="previewPoints"></ol>
+          </div>
+
+          <div class="preview-block">
+            <h4>Conclusion</h4>
+            <p id="previewOutro"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html><style>* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #0f172a;
+  color: #e5e7eb;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 3vh 3vw;
+}
+
+.app {
+  width: 85vw;
+  background: #1e293b;
+  padding: 3vw;
+  border-radius: 2vw;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+header h1 {
+  font-size: 2.5vw;
+}
+
+header p {
+  font-size: 1.2vw;
+  margin-top: 1vh;
+  margin-bottom: 2vh;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3vw;
+}
+
+@media (max-width: 800px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}
+
+h2 {
+  font-size: 1.8vw;
+  margin-bottom: 1vh;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 1vh;
+  margin-bottom: 2vh;
+  font-size: 1.2vw;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 1.5vh 1vw;
+  font-size: 1.2vw;
+  border-radius: 1vw;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #e5e7eb;
+}
+
+button {
+  padding: 1.5vh 2vw;
+  font-size: 1.2vw;
+  border-radius: 5vw;
+  border: none;
+  cursor: pointer;
+  background: #38bdf8;
+  color: #0f172a;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #0ea5e9;
+}
+
+.secondary {
+  background: #334155;
+  color: #e5e7eb;
+}
+
+.empty-state {
+  font-size: 1.2vw;
+  padding: 2vh 1vw;
+  border-radius: 1vw;
+  border: 1px dashed #475569;
+  background: #0f172a;
+}
+
+.preview.hidden {
+  display: none;
+}
+
+.preview h3 {
+  font-size: 1.6vw;
+  margin-bottom: 1vh;
+}
+
+.preview-block {
+  margin-top: 2vh;
+  padding-top: 1vh;
+  border-top: 1px solid #475569;
+}
+
+.preview-block h4 {
+  font-size: 1.4vw;
+  margin-bottom: 1vh;
+}
+
+.preview-block p,
+.preview-block li {
+  font-size: 1.2vw;
+}</style><script>const titleInput = document.getElementById("titleInput");
+const goalInput = document.getElementById("goalInput");
+const introInput = document.getElementById("introInput");
+const pointsInput = document.getElementById("pointsInput");
+const outroInput = document.getElementById("outroInput");
+
+const saveBtn = document.getElementById("saveBtn");
+const clearBtn = document.getElementById("clearBtn");
+
+const emptyState = document.getElementById("emptyState");
+const preview = document.getElementById("preview");
+const previewTitle = document.getElementById("previewTitle");
+const previewGoal = document.getElementById("previewGoal");
+const previewIntro = document.getElementById("previewIntro");
+const previewPoints = document.getElementById("previewPoints");
+const previewOutro = document.getElementById("previewOutro");
+
+const STORAGE_KEY = "speech_data_v2";
+
+function loadFromStorage() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return;
+
+  const data = JSON.parse(raw);
+
+  titleInput.value = data.title || "";
+  goalInput.value = data.goal || "";
+  introInput.value = data.intro || "";
+  pointsInput.value = (data.points || []).join("\n");
+  outroInput.value = data.outro || "";
+
+  updatePreview(data);
+}
+
+function getFormData() {
+  return {
+    title: titleInput.value.trim(),
+    goal: goalInput.value.trim(),
+    intro: introInput.value.trim(),
+    points: pointsInput.value.split("\n").map(p => p.trim()).filter(p => p),
+    outro: outroInput.value.trim()
+  };
+}
+
+function updatePreview(data) {
+  const hasContent =
+    data.title || data.goal || data.intro || data.points.length || data.outro;
+
+  if (!hasContent) {
+    preview.classList.add("hidden");
+    emptyState.style.display = "block";
+    return;
+  }
+
+  emptyState.style.display = "none";
+  preview.classList.remove("hidden");
+
+  previewTitle.textContent = data.title || "Untitled Speech";
+  previewGoal.textContent = data.goal || "Not specified";
+  previewIntro.textContent = data.intro || "No introduction provided.";
+
+  previewPoints.innerHTML = "";
+  if (data.points.length) {
+    data.points.forEach(p => {
+      const li = document.createElement("li");
+      li.textContent = p;
+      previewPoints.appendChild(li);
+    });
+  } else {
+    const li = document.createElement("li");
+    li.textContent = "No key points added.";
+    previewPoints.appendChild(li);
+  }
+
+  previewOutro.textContent = data.outro || "No conclusion provided.";
+}
+
+saveBtn.addEventListener("click", () => {
+  const data = getFormData();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  updatePreview(data);
+
+  saveBtn.textContent = "Saved!";
+  setTimeout(() => saveBtn.textContent = "Save Speech", 900);
+});
+
+clearBtn.addEventListener("click", () => {
+  if (!confirm("Clear all fields?")) return;
+
+  titleInput.value = "";
+  goalInput.value = "";
+  introInput.value = "";
+  pointsInput.value = "";
+  outroInput.value = "";
+
+  localStorage.removeItem(STORAGE_KEY);
+  updatePreview({ title: "", goal: "", intro: "", points: [], outro: "" });
+});
+
+loadFromStorage();</script>
